@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import Button from "@/components/Button";
 import ComsobPage from "@/views/ComsobPage";
 import AnalyzeLSSPage from "@/views/AnalyzeLSSPage";
@@ -12,6 +13,7 @@ type Tab = "compare" | "analyze";
 
 export default function Home() {
   const [tab, setTab] = useState<Tab>("compare");
+  const router = useRouter();
 
   const tabClass = (active: boolean) =>
     `px-4 py-2 text-lg font-medium border-b-2 -mb-px transition-colors ${
@@ -37,7 +39,10 @@ export default function Home() {
           alt="HK Split Analyzer"
           style={{ width: "auto", height: "auto", maxHeight: "16rem" }}
         />
-        <div className="absolute right-4 top-4">
+        <div className="absolute right-4 top-4 flex gap-2">
+          <Button size="sm" onClick={() => router.push("/reelbugs")}>
+            Reelbugs
+          </Button>
           <Button
             size="sm"
             onClick={() =>
