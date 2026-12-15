@@ -7,7 +7,14 @@ import Dialog from "@/components/Dialog";
 import Panel from "@/components/Panel";
 import SiteHeader from "@/components/SiteHeader";
 import { createLocalStore, useLocalStore } from "@/lib/localStore";
-import { AREAS, LURE_IMAGES, REELBUGS, type Area } from "@/lib/reelbugs";
+import { noteFor, parsePrefs, prefsStore } from "@/lib/reelbugPrefs";
+import {
+  AREAS,
+  LURE_IMAGES,
+  REELBUGS,
+  REELBUGS_BY_ID,
+  type Area,
+} from "@/lib/reelbugs";
 
 // --- caught reelbugs (localStorage) ----------------------------------------
 
@@ -17,8 +24,6 @@ function writeCaught(ids: Set<string>) {
   caughtStore.write(ids.size === 0 ? null : JSON.stringify([...ids]));
 }
 
-const VALID_IDS = new Set(REELBUGS.map((r) => r.id));
-
 function parseCaught(raw: string | null): Set<string> {
   if (!raw) return new Set();
   try {
@@ -27,7 +32,7 @@ function parseCaught(raw: string | null): Set<string> {
     // Ignore ids that no longer exist in the data file.
     return new Set(
       parsed.filter(
-        (id): id is string => typeof id === "string" && VALID_IDS.has(id),
+        (id): id is string => typeof id === "string" && REELBUGS_BY_ID.has(id),
       ),
     );
   } catch {
@@ -46,6 +51,7 @@ const AREA_CHOICES: readonly { value: AreaChoice; label: string }[] = [
 
 export default function ReelbugsPage() {
   const caught = useLocalStore(caughtStore, parseCaught);
+  const prefs = useLocalStore(prefsStore, parsePrefs);
 
   const [area, setArea] = useState<AreaChoice>("all");
   const [confirmReset, setConfirmReset] = useState(false);
@@ -119,6 +125,7 @@ export default function ReelbugsPage() {
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] auto-rows-fr gap-3">
               {inArea.map((r) => {
                 const isCaught = caught.has(r.id);
+                const note = noteFor(r, prefs);
                 return (
                   <li key={r.id}>
                     <button
@@ -151,9 +158,9 @@ export default function ReelbugsPage() {
                       <span className="text-center text-lg leading-tight text-black font-[family-name:var(--font-perpetua)] dark:text-zinc-50">
                         {r.name}
                       </span>
-                      {r.note && (
+                      {note && (
                         <span className="text-center text-sm leading-snug text-zinc-600 font-[family-name:var(--font-perpetua)] dark:text-zinc-400">
-                          {r.note}
+                          {note}
                         </span>
                       )}
                     </button>

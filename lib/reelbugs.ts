@@ -636,5 +636,10 @@ export const REELBUGS: Reelbug[] = [...REELBUG_DATA].sort((a, b) =>
   a.name.localeCompare(b.name),
 );
 
+/** Every reelbug keyed by its `id`. */
+export const REELBUGS_BY_ID: ReadonlyMap<string, Reelbug> = new Map(
+  REELBUGS.map((r) => [r.id, r]),
+);
+
 /** All areas, in the order they are declared in the enum. */
 export const AREAS = Object.values(Area) as unknown as Area[];
