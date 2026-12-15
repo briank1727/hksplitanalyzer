@@ -1,14 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
-import Button from "@/components/Button";
+import SiteHeader from "@/components/SiteHeader";
 import Tabs from "@/components/Tabs";
 import ComsobPage from "@/views/ComsobPage";
 import AnalyzeLSSPage from "@/views/AnalyzeLSSPage";
 import HelpView from "@/views/HelpView";
-import logo from "@/public/logo.png";
-import dashmaster from "@/public/dashmaster.png";
 
 type Tab = "compare" | "analyze";
 
@@ -22,44 +19,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col flex-1 bg-zinc-50 font-sans dark:bg-transparent">
-      <header className="flex flex-col items-center justify-center text-center px-4 pt-16 sm:pt-3 relative">
-        <Image
-          src={dashmaster}
-          alt="Bench"
-          style={{
-            position: "absolute",
-            left: "10px",
-            top: "10px",
-            scale: "50%",
-            // Shrink toward the corner so the image stays pinned 10px from it.
-            transformOrigin: "top left",
-          }}
-        />
-        {/* Crop off the logo's top ornament; percentage margins scale with the wrapper width. */}
-        <div className="w-full max-w-[26rem] overflow-hidden">
-          <Image
-            src={logo}
-            alt="HK Split Analyzer"
-            priority
-            className="block h-auto w-full"
-            style={{ marginTop: "-7.5%" }}
-          />
-        </div>
-        <div className="absolute right-4 top-4">
-          <Button
-            size="sm"
-            onClick={() =>
-              window.open(
-                "https://github.com/briank1727/hksplitanalyzer/blob/master/README.md",
-                "_blank",
-                "noopener,noreferrer",
-              )
-            }
-          >
-            Help
-          </Button>
-        </div>
-      </header>
+      <SiteHeader onHomeClick={() => setTab("compare")} />
 
       <Tabs
         tabs={TABS}
