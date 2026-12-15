@@ -3,8 +3,9 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Button from "@/components/Button";
-import Dialog from "@/components/Dialog";
+import Dialog, { DialogActions } from "@/components/Dialog";
 import Panel from "@/components/Panel";
+import ReelbugCustomizeDialog from "@/components/ReelbugCustomizeDialog";
 import SiteHeader from "@/components/SiteHeader";
 import { createLocalStore, useLocalStore } from "@/lib/localStore";
 import { noteFor, parsePrefs, prefsStore } from "@/lib/reelbugPrefs";
@@ -55,6 +56,7 @@ export default function ReelbugsPage() {
 
   const [area, setArea] = useState<AreaChoice>("all");
   const [confirmReset, setConfirmReset] = useState(false);
+  const [customizeOpen, setCustomizeOpen] = useState(false);
 
   const inArea = useMemo(
     () =>
@@ -112,13 +114,18 @@ export default function ReelbugsPage() {
                 {caughtInArea} / {inArea.length} caught in {area}
               </p>
             )}
-            <Button
-              size="sm"
-              onClick={() => setConfirmReset(true)}
-              disabled={caught.size === 0}
-            >
-              Reset
-            </Button>
+            <div className="flex flex-wrap justify-center gap-6">
+              <Button size="sm" onClick={() => setCustomizeOpen(true)}>
+                Customize
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => setConfirmReset(true)}
+                disabled={caught.size === 0}
+              >
+                Reset
+              </Button>
+            </div>
           </Panel>
 
           <Panel>
@@ -184,7 +191,7 @@ export default function ReelbugsPage() {
           {caught.size === 1 ? "the 1 reelbug" : `all ${caught.size} reelbugs`}{" "}
           you have marked as caught. This cannot be undone.
         </p>
-        <div className="mt-6 flex justify-center gap-6">
+        <DialogActions>
           <Button
             size="sm"
             variant="secondary"
@@ -201,8 +208,14 @@ export default function ReelbugsPage() {
           >
             Reset
           </Button>
-        </div>
+        </DialogActions>
       </Dialog>
+
+      <ReelbugCustomizeDialog
+        open={customizeOpen}
+        onClose={() => setCustomizeOpen(false)}
+        prefs={prefs}
+      />
     </div>
   );
 }
