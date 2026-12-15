@@ -1,45 +1,20 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import Button from "@/components/Button";
 import Dialog from "@/components/Dialog";
 import Panel from "@/components/Panel";
 import SiteHeader from "@/components/SiteHeader";
+import { createLocalStore, useLocalStore } from "@/lib/localStore";
 import { AREAS, LURE_IMAGES, REELBUGS, type Area } from "@/lib/reelbugs";
 
-const STORAGE_KEY = "hksplitanalyzer:reelbugs:v1";
+// --- caught reelbugs (localStorage) ----------------------------------------
 
-// --- localStorage-backed store -------------------------------------------
-// useSyncExternalStore keeps server and first client render in agreement
-// (server snapshot is null) and also picks up changes made in other tabs.
-
-const listeners = new Set<() => void>();
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === STORAGE_KEY) listener();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
-function getSnapshot() {
-  return localStorage.getItem(STORAGE_KEY);
-}
-
-function getServerSnapshot() {
-  return null;
-}
+const caughtStore = createLocalStore("hksplitanalyzer:reelbugs:v1");
 
 function writeCaught(ids: Set<string>) {
-  if (ids.size === 0) localStorage.removeItem(STORAGE_KEY);
-  else localStorage.setItem(STORAGE_KEY, JSON.stringify([...ids]));
-  listeners.forEach((l) => l());
+  caughtStore.write(ids.size === 0 ? null : JSON.stringify([...ids]));
 }
 
 const VALID_IDS = new Set(REELBUGS.map((r) => r.id));
@@ -70,8 +45,7 @@ const AREA_CHOICES: readonly { value: AreaChoice; label: string }[] = [
 ];
 
 export default function ReelbugsPage() {
-  const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const caught = useMemo(() => parseCaught(raw), [raw]);
+  const caught = useLocalStore(caughtStore, parseCaught);
 
   const [area, setArea] = useState<AreaChoice>("all");
   const [confirmReset, setConfirmReset] = useState(false);
