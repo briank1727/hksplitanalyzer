@@ -50,16 +50,11 @@ function parseCaught(raw: string | null): Set<string> {
 
 type AreaChoice = Area | "all";
 
-const AREA_CHOICES: readonly { value: AreaChoice; label: string }[] = [
-  { value: "all", label: "All Areas" },
-  ...AREAS.map((a) => ({ value: a, label: a })),
-];
-
 export default function ReelbugsPage() {
   const caught = useLocalStore(caughtStore, parseCaught);
   const prefs = useLocalStore(prefsStore, parsePrefs);
 
-  const [area, setArea] = useState<AreaChoice>("all");
+  const [chosenArea, setArea] = useState<AreaChoice>("all");
   const [confirmReset, setConfirmReset] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
 
@@ -69,6 +64,20 @@ export default function ReelbugsPage() {
     () => REELBUGS.filter((r) => isEnabled(r, prefs)),
     [prefs],
   );
+
+  // Only areas with at least one enabled reelbug, in enum order.
+  const areaChoices = useMemo(() => {
+    const used = new Set(enabled.flatMap((r) => r.areas));
+    return [
+      { value: "all" as AreaChoice, label: "All Areas" },
+      ...AREAS.filter((a) => used.has(a)).map((a) => ({ value: a, label: a })),
+    ];
+  }, [enabled]);
+
+  // If the chosen area loses all its enabled reelbugs, show every area.
+  const area: AreaChoice = areaChoices.some((c) => c.value === chosenArea)
+    ? chosenArea
+    : "all";
 
   const inArea = useMemo(
     () =>
@@ -109,7 +118,7 @@ export default function ReelbugsPage() {
               aria-label="Area"
               className="grid w-full max-w-3xl grid-cols-2 gap-x-2 gap-y-1 sm:grid-cols-3"
             >
-              {AREA_CHOICES.map(({ value, label }) => (
+              {areaChoices.map(({ value, label }) => (
                 <Button
                   key={value}
                   size="xs"
@@ -122,11 +131,12 @@ export default function ReelbugsPage() {
                 </Button>
               ))}
             </div>
-            {area !== "all" && (
-              <p className="text-zinc-500 font-[family-name:var(--font-perpetua)] text-lg dark:text-zinc-400">
-                {caughtInArea} / {inArea.length} caught in {area}
-              </p>
-            )}
+            {/* Always shown (even for All Areas) so the panel keeps its height
+                when switching filters. */}
+            <p className="text-zinc-500 font-[family-name:var(--font-perpetua)] text-lg dark:text-zinc-400">
+              {caughtInArea} / {inArea.length} caught in{" "}
+              {area === "all" ? "All Areas" : area}
+            </p>
             <div className="flex flex-wrap justify-center gap-6">
               <Button size="sm" onClick={() => setCustomizeOpen(true)}>
                 Customize
@@ -142,7 +152,7 @@ export default function ReelbugsPage() {
           </Panel>
 
           <Panel>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] auto-rows-fr gap-3">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] auto-rows-[14rem] gap-3">
               {inArea.map((r) => {
                 const isCaught = caught.has(r.id);
                 const note = noteFor(r, prefs);
@@ -152,7 +162,7 @@ export default function ReelbugsPage() {
                       type="button"
                       aria-pressed={isCaught}
                       onClick={() => toggle(r.id)}
-                      className={`relative flex h-full w-full select-none flex-col items-center gap-2 rounded-xl border-2 p-3 transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
+                      className={`relative flex h-full w-full select-none flex-col overflow-hidden items-center gap-2 rounded-xl border-2 p-3 transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
                         isCaught
                           ? "border-amber-400 bg-amber-400/10 shadow-[0_0_10px_rgba(251,191,36,0.6)]"
                           : "border-black/10 bg-white hover:border-black/30 dark:border-white/10 dark:bg-white/5 dark:hover:border-white/30"
@@ -173,13 +183,16 @@ export default function ReelbugsPage() {
                         width={96}
                         height={96}
                         draggable={false}
-                        className="pointer-events-none h-24 w-24 object-contain"
+                        className="pointer-events-none h-24 w-24 shrink-0 object-contain"
                       />
-                      <span className="text-center text-lg leading-tight text-black font-[family-name:var(--font-perpetua)] dark:text-zinc-50">
+                      <span className="line-clamp-2 text-center text-lg leading-tight text-black font-[family-name:var(--font-perpetua)] dark:text-zinc-50">
                         {r.name}
                       </span>
                       {note && (
-                        <span className="text-center text-sm leading-snug text-zinc-600 font-[family-name:var(--font-perpetua)] dark:text-zinc-400">
+                        <span
+                          title={note}
+                          className="line-clamp-3 text-center text-sm leading-snug text-zinc-600 font-[family-name:var(--font-perpetua)] dark:text-zinc-400"
+                        >
                           {note}
                         </span>
                       )}
@@ -190,9 +203,7 @@ export default function ReelbugsPage() {
             </ul>
             {inArea.length === 0 && (
               <p className="py-6 text-center text-lg text-zinc-500 font-[family-name:var(--font-perpetua)] dark:text-zinc-400">
-                {area === "all"
-                  ? "Every reelbug is disabled. Use Customize to enable some."
-                  : `No enabled reelbugs in ${area}.`}
+                Every reelbug is disabled. Use Customize to enable some.
               </p>
             )}
           </Panel>
