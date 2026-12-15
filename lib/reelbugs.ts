@@ -579,7 +579,12 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Whitewing",
     image: "Whitewing.png",
     lure: Lure.Linecaster,
-    areas: [Area.PutrifiedDucts, Area.FarFields],
+    areas: [
+      Area.PutrifiedDucts,
+      Area.FarFields,
+      Area.Bilewater,
+      Area.PharloomBay,
+    ],
   },
 ];
 
