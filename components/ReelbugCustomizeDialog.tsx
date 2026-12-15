@@ -65,6 +65,16 @@ function CustomizeForm({
       return next;
     });
 
+  // Restoring defaults only resets the draft, like any other edit: Save keeps
+  // it and Cancel undoes it, so it needs no confirmation of its own.
+  const isAllDefault =
+    disabled.size === 0 && REELBUGS.every((r) => notes.get(r.id) === r.note);
+
+  const restoreDefaults = () => {
+    setNotes(new Map(REELBUGS.map((r) => [r.id, r.note])));
+    setDisabled(new Set());
+  };
+
   const save = () => {
     // writePrefs drops notes that match their default.
     writePrefs({ notes, disabled });
@@ -73,7 +83,7 @@ function CustomizeForm({
 
   return (
     <>
-      <div className="mb-3 flex justify-center gap-6">
+      <div className="mb-3 flex flex-wrap justify-center gap-x-6">
         <Button
           size="xs"
           variant="secondary"
@@ -89,6 +99,14 @@ function CustomizeForm({
           disabled={disabled.size === REELBUGS.length}
         >
           Disable all
+        </Button>
+        <Button
+          size="xs"
+          variant="secondary"
+          onClick={restoreDefaults}
+          disabled={isAllDefault}
+        >
+          Restore defaults
         </Button>
       </div>
       <ul className="-mr-2 max-h-[60vh] space-y-3 overflow-y-auto pr-2">
