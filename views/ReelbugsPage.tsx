@@ -2,10 +2,10 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import Button from "@/components/Button";
 import Dialog from "@/components/Dialog";
 import Panel from "@/components/Panel";
+import SiteHeader from "@/components/SiteHeader";
 import { AREAS, LURE_IMAGES, REELBUGS, type Area } from "@/lib/reelbugs";
 
 const STORAGE_KEY = "hksplitanalyzer:reelbugs:v1";
@@ -70,7 +70,6 @@ const AREA_CHOICES: readonly { value: AreaChoice; label: string }[] = [
 ];
 
 export default function ReelbugsPage() {
-  const router = useRouter();
   const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const caught = useMemo(() => parseCaught(raw), [raw]);
 
@@ -96,16 +95,10 @@ export default function ReelbugsPage() {
 
   return (
     <div className="flex flex-col flex-1 bg-zinc-50 font-sans dark:bg-transparent">
-      <header className="relative flex items-center justify-center px-4 pt-16 pb-2 sm:pt-6">
-        <div className="absolute left-4 top-4">
-          <Button size="sm" onClick={() => router.push("/")}>
-            Back
-          </Button>
-        </div>
-        <h1 className="text-4xl text-black font-[family-name:var(--font-trajan)] dark:text-zinc-50 dark:[text-shadow:0_0_8px_rgba(255,255,255,0.4)]">
-          Reelbugs
-        </h1>
-      </header>
+      <SiteHeader />
+      <h1 className="pb-2 text-center text-4xl text-black font-[family-name:var(--font-trajan)] dark:text-zinc-50 dark:[text-shadow:0_0_8px_rgba(255,255,255,0.4)]">
+        Reelbugs
+      </h1>
 
       <main className="flex flex-col flex-1">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 pb-8">
