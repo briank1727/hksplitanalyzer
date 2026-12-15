@@ -604,7 +604,7 @@ const REELBUG_DATA: Reelbug[] = [
     id: "squittle",
     name: "Squittle",
     image: "Squittle.png",
-    lure: Lure.Linecaster,
+    lure: Lure.Muck,
     note: "",
     areas: [Area.PharloomBay, Area.SinnersRoad, Area.Bilewater],
   },
