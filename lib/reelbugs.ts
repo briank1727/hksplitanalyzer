@@ -524,7 +524,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Spindlefin",
     image: "Spindlefin.png",
     lure: Lure.Linecaster,
-    areas: [Area.Pillars, Area.SaltyShell],
+    areas: [Area.Pillars, Area.SaltyShell, Area.TwinIsles],
   },
   {
     id: "spit-squittle",
