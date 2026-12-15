@@ -61,12 +61,15 @@ function parseCaught(raw: string | null): Set<string> {
 
 // --- page ------------------------------------------------------------------
 
-const chipClass = (active: boolean) =>
-  `px-3 py-1 rounded-full border text-sm transition-colors ${
-    active
-      ? "border-black bg-black text-white dark:border-zinc-50 dark:bg-zinc-50 dark:text-black"
-      : "border-black/15 text-zinc-600 hover:border-black/40 hover:text-black dark:border-white/20 dark:text-zinc-400 dark:hover:border-white/50 dark:hover:text-zinc-50"
-  }`;
+// Props for a filter Button: the selected one uses the "secondary" variant,
+// the rest are dimmed "primary" buttons.
+const filterProps = (active: boolean) =>
+  ({
+    size: "sm",
+    variant: active ? "secondary" : "primary",
+    "aria-pressed": active,
+    className: active ? "" : "opacity-60 hover:opacity-100",
+  }) as const;
 
 export default function ReelbugsPage() {
   const router = useRouter();
@@ -140,18 +143,13 @@ export default function ReelbugsPage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <button type="button" className={chipClass(area === null)} onClick={() => setArea(null)}>
+            <Button {...filterProps(area === null)} onClick={() => setArea(null)}>
               All areas
-            </button>
+            </Button>
             {AREAS.map((a) => (
-              <button
-                key={a}
-                type="button"
-                className={chipClass(area === a)}
-                onClick={() => setArea(a)}
-              >
+              <Button key={a} {...filterProps(area === a)} onClick={() => setArea(a)}>
                 {a}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -163,14 +161,13 @@ export default function ReelbugsPage() {
                 ["uncaught", "Not caught"],
               ] as const
             ).map(([value, label]) => (
-              <button
+              <Button
                 key={value}
-                type="button"
-                className={chipClass(caughtFilter === value)}
+                {...filterProps(caughtFilter === value)}
                 onClick={() => setCaughtFilter(value)}
               >
                 {label}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -188,7 +185,7 @@ export default function ReelbugsPage() {
                       type="button"
                       aria-pressed={isCaught}
                       onClick={() => toggle(r.id)}
-                      className={`flex h-full w-full flex-col items-center gap-2 rounded-xl border-2 bg-white p-3 transition-colors dark:bg-zinc-900 ${
+                      className={`flex h-full w-full select-none flex-col items-center gap-2 rounded-xl border-2 bg-white p-3 transition-colors dark:bg-zinc-900 ${
                         isCaught
                           ? "border-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.6)]"
                           : "border-black/10 hover:border-black/30 dark:border-white/10 dark:hover:border-white/30"
@@ -199,7 +196,8 @@ export default function ReelbugsPage() {
                         alt={r.name}
                         width={96}
                         height={96}
-                        className="h-24 w-24 object-contain"
+                        draggable={false}
+                        className="pointer-events-none h-24 w-24 object-contain"
                       />
                       <span
                         className="text-center text-lg leading-tight text-black dark:text-zinc-50"
