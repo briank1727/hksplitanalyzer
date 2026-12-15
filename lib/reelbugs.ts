@@ -46,7 +46,6 @@ export enum Area {
   TwinIsles = "Twin Isles",
   Underworks = "Underworks",
   WeavenestAtla = "Weavenest Atla",
-  WeavenestMurglin = "Weavenest Murglin",
   WispThicket = "Wisp Thicket",
   Wormways = "Wormways",
 }
@@ -56,6 +55,7 @@ export enum Lure {
   Lava = "Lava Lure",
   Lifeblood = "Lifeblood Lure",
   Linecaster = "Linecaster Lure",
+  Muck = "Muck Lure",
 }
 
 /** Each lure's image filename inside public/lures. */
@@ -63,6 +63,7 @@ export const LURE_IMAGES: Record<Lure, string> = {
   [Lure.Lava]: "Lava_Lure.png",
   [Lure.Lifeblood]: "Lifeblood_Lure.png",
   [Lure.Linecaster]: "Linecaster_Lure.png",
+  [Lure.Muck]: "Pickled_Muckmaggot.png",
 };
 
 export type Reelbug = {
@@ -70,6 +71,8 @@ export type Reelbug = {
   name: string;
   image: string;
   lure: Lure;
+  /** Free-text note shown on the reelbug's card; leave "" for none. */
+  note: string;
   areas: Area[];
 };
 
@@ -79,6 +82,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Borne",
     image: "Borne.png",
     lure: Lure.Lava,
+    note: "",
     areas: [Area.Abyss, Area.BoneBottom, Area.DeepDocks, Area.FarFields],
   },
   {
@@ -86,6 +90,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Chask",
     image: "Chask.png",
     lure: Lure.Lava,
+    note: "Can be caught with Linecaster in certain areas",
     areas: [
       Area.BoneBottom,
       Area.Wormways,
@@ -100,6 +105,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Chuttle",
     image: "Chuttle.png",
     lure: Lure.Lava,
+    note: "",
     areas: [
       Area.BoneBottom,
       Area.Wormways,
@@ -114,6 +120,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Cone Hermit",
     image: "Cone_Hermit.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.SharpshoalReef],
   },
   {
@@ -121,6 +128,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Crust Urchin",
     image: "Crust_Urchin.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.Slab],
   },
   {
@@ -128,6 +136,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Cuegong",
     image: "Cuegong.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.Pillars, Area.SaltbreakManor],
   },
   {
@@ -135,6 +144,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Engel",
     image: "Engel.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.HighHalls],
   },
   {
@@ -142,6 +152,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Fleur",
     image: "Fleur.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.PutrifiedDucts, Area.PharloomBay],
   },
   {
@@ -149,6 +160,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Flinnlin",
     image: "Flinnlin.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [
       Area.ScourersFort,
       Area.SaltbreakManor,
@@ -161,6 +173,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Floonid",
     image: "Floonid.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.PutrifiedDucts, Area.PharloomBay, Area.Bilewater],
   },
   {
@@ -168,6 +181,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Gem Chuttle",
     image: "Gem_Chuttle.png",
     lure: Lure.Lava,
+    note: "",
     areas: [Area.Abyss, Area.FarFields, Area.Marrow, Area.DeepDocks],
   },
   {
@@ -175,20 +189,23 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Gildspindle",
     image: "Gildspindle.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.HighHalls],
   },
   {
     id: "golsac",
     name: "Golsac",
     image: "Golsac.png",
-    lure: Lure.Linecaster,
+    lure: Lure.Muck,
+    note: "",
     areas: [Area.PutrifiedDucts, Area.SinnersRoad, Area.Bilewater],
   },
   {
     id: "gorrag",
     name: "Gorrag",
     image: "Gorrag.png",
-    lure: Lure.Linecaster,
+    lure: Lure.Muck,
+    note: "",
     areas: [Area.PutrifiedDucts],
   },
   {
@@ -196,6 +213,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Grand Sea Gel",
     image: "Grand_Sea_Gel.png",
     lure: Lure.Linecaster,
+    note: "Drowned Depths: Deepest Pool",
     areas: [Area.DrownedDepths],
   },
   {
@@ -203,6 +221,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Greenleaf",
     image: "Greenleaf.png",
     lure: Lure.Linecaster,
+    note: "Memorium: Verdania Room",
     areas: [Area.Memorium],
   },
   {
@@ -210,6 +229,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Greyleaf",
     image: "Greyleaf.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.Greymoor, Area.WispThicket],
   },
   {
@@ -217,6 +237,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Lady's Veil",
     image: "Lady's_Veil.png",
     lure: Lure.Linecaster,
+    note: "Drowned Depths: Deepest Pool",
     areas: [Area.DrownedDepths],
   },
   {
@@ -224,6 +245,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Laoma",
     image: "Laoma.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.DrownedDepths],
   },
   {
@@ -231,6 +253,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Lavaslig",
     image: "Lavaslig.png",
     lure: Lure.Lava,
+    note: "",
     areas: [Area.Abyss, Area.DeepDocks, Area.FarFields],
   },
   {
@@ -238,6 +261,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Lydra",
     image: "Lydra.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.DrownedDepths],
   },
   {
@@ -245,6 +269,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Mandara",
     image: "Mandara.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.Shellwood],
   },
   {
@@ -252,6 +277,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Marrowmunda",
     image: "Marrowmunda.png",
     lure: Lure.Lava,
+    note: "",
     areas: [Area.Marrow, Area.Abyss, Area.FarFields, Area.DeepDocks],
   },
   {
@@ -259,6 +285,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Mneminite",
     image: "Mneminite.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.MountFay],
   },
   {
@@ -266,13 +293,15 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Mnemonodite",
     image: "Mnemonodite.png",
     lure: Lure.Linecaster,
+    note: "Mount Fay: Brightvein",
     areas: [Area.MountFay],
   },
   {
     id: "morg",
     name: "Morg",
     image: "Morg.png",
-    lure: Lure.Linecaster,
+    lure: Lure.Muck,
+    note: "",
     areas: [
       Area.PutrifiedDucts,
       Area.PharloomBay,
@@ -286,6 +315,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Mosspuggle",
     image: "Mosspuggle.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [
       Area.MossGrotto,
       Area.WeavenestAtla,
@@ -297,7 +327,8 @@ const REELBUG_DATA: Reelbug[] = [
     id: "mucklip",
     name: "Mucklip",
     image: "Mucklip.png",
-    lure: Lure.Linecaster,
+    lure: Lure.Muck,
+    note: "",
     areas: [
       Area.PharloomBay,
       Area.SinnersRoad,
@@ -310,6 +341,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Okara-kara",
     image: "Okara-kara.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.MountFay],
   },
   {
@@ -317,6 +349,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Ooglig",
     image: "Ooglig.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.WispThicket],
   },
   {
@@ -324,6 +357,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Pendralin",
     image: "Pendralin.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [
       Area.Memorium,
       Area.BoneBottom,
@@ -337,6 +371,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Plasmamor",
     image: "Plasmamor.png",
     lure: Lure.Lifeblood,
+    note: "",
     areas: [Area.DrownedDepths],
   },
   {
@@ -344,6 +379,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Plasmella",
     image: "Plasmella.png",
     lure: Lure.Lifeblood,
+    note: "",
     areas: [Area.Gamorga],
   },
   {
@@ -351,6 +387,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Plasmified Gel",
     image: "Plasmified_Gel.png",
     lure: Lure.Lifeblood,
+    note: "",
     areas: [Area.DrownedDepths],
   },
   {
@@ -358,6 +395,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Plasmified Squibble",
     image: "Plasmified_Squibble.png",
     lure: Lure.Lifeblood,
+    note: "",
     areas: [
       Area.Gamorga,
       Area.SaltbreakManor,
@@ -370,6 +408,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Pod Hermit",
     image: "Pod_Hermit.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.SharpshoalReef],
   },
   {
@@ -377,6 +416,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Pondpollo",
     image: "Pondpollo.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.Memorium, Area.Shellwood],
   },
   {
@@ -384,6 +424,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Raggle",
     image: "Raggle.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.Greymoor],
   },
   {
@@ -391,6 +432,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Red Grendis",
     image: "Red_Grendis.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.ClambiteCove, Area.Pillars, Area.HatcheryRock],
   },
   {
@@ -398,6 +440,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Salornia",
     image: "Salornia.png",
     lure: Lure.Linecaster,
+    note: "Far Fields: Sprintmaster's Cave",
     areas: [Area.FarFields],
   },
   {
@@ -405,6 +448,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Salt Urchin",
     image: "Salt_Urchin.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.ClambiteCove, Area.SaltyShell],
   },
   {
@@ -412,13 +456,15 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Scradlug",
     image: "Scradlug.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.PharloomBay, Area.Bilewater],
   },
   {
     id: "scutter",
     name: "Scutter",
     image: "Scutter.png",
-    lure: Lure.Linecaster,
+    lure: Lure.Muck,
+    note: "Can be caught in normal water in certain areas",
     areas: [
       Area.Memorium,
       Area.Greymoor,
@@ -434,6 +480,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Sea Criggle",
     image: "Sea_Criggle.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.PharloomBay, Area.ClambiteCove],
   },
   {
@@ -441,6 +488,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Sea Gel",
     image: "Sea_Gel.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.DrownedDepths],
   },
   {
@@ -448,13 +496,15 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Servitor Lis",
     image: "Servitor_Lis.png",
     lure: Lure.Linecaster,
-    areas: [Area.WeavenestAtla, Area.WeavenestMurglin],
+    note: "Can be caught in mucked water in Weavenest Murglin",
+    areas: [Area.WeavenestAtla, Area.Bilewater],
   },
   {
     id: "shardfin",
     name: "Shardfin",
     image: "Shardfin.png",
     lure: Lure.Lava,
+    note: "",
     areas: [Area.FarFields, Area.Underworks],
   },
   {
@@ -462,6 +512,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Shell Hermit",
     image: "Shell_Hermit.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.SharpshoalReef],
   },
   {
@@ -469,6 +520,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Skurklin",
     image: "Skurklin.png",
     lure: Lure.Lava,
+    note: "",
     areas: [Area.Abyss, Area.FarFields, Area.DeepDocks],
   },
   {
@@ -476,13 +528,14 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Slig",
     image: "Slig.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [
       Area.PharloomBay,
       Area.DrownedDepths,
       Area.ScourersFort,
       Area.SaltyShell,
       Area.TwinIsles,
-      Area.WeavenestMurglin,
+      Area.Bilewater,
     ],
   },
   {
@@ -490,6 +543,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Smelg",
     image: "Smelg.png",
     lure: Lure.Lava,
+    note: "",
     areas: [Area.Underworks],
   },
   {
@@ -497,6 +551,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Sorsha",
     image: "Sorsha.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.DrownedDepths],
   },
   {
@@ -504,13 +559,15 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Spindlefin",
     image: "Spindlefin.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.Pillars, Area.SaltyShell, Area.TwinIsles],
   },
   {
     id: "spit-squittle",
     name: "Spit Squittle",
     image: "Spit_Squittle.png",
-    lure: Lure.Linecaster,
+    lure: Lure.Muck,
+    note: "",
     areas: [Area.PutrifiedDucts],
   },
   {
@@ -518,6 +575,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Splinterswim",
     image: "Splinterswim.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.Memorium, Area.Shellwood],
   },
   {
@@ -525,6 +583,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Squarb",
     image: "Squarb.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.Greymoor],
   },
   {
@@ -532,12 +591,13 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Squibble",
     image: "Squibble.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [
       Area.PharloomBay,
       Area.ScourersFort,
       Area.TwinIsles,
       Area.SaltbreakManor,
-      Area.WeavenestMurglin,
+      Area.Bilewater,
     ],
   },
   {
@@ -545,6 +605,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Squittle",
     image: "Squittle.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [Area.PharloomBay, Area.SinnersRoad, Area.Bilewater],
   },
   {
@@ -552,6 +613,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Watertokk",
     image: "Watertokk.png",
     lure: Lure.Lifeblood,
+    note: "",
     areas: [Area.Gamorga],
   },
   {
@@ -559,6 +621,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Whitewing",
     image: "Whitewing.png",
     lure: Lure.Linecaster,
+    note: "",
     areas: [
       Area.PutrifiedDucts,
       Area.FarFields,

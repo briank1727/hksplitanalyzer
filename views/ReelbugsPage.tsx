@@ -142,7 +142,7 @@ export default function ReelbugsPage() {
           </Panel>
 
           <Panel>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-3">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] auto-rows-fr gap-3">
               {inArea.map((r) => {
                 const isCaught = caught.has(r.id);
                 return (
@@ -177,6 +177,11 @@ export default function ReelbugsPage() {
                       <span className="text-center text-lg leading-tight text-black font-[family-name:var(--font-perpetua)] dark:text-zinc-50">
                         {r.name}
                       </span>
+                      {r.note && (
+                        <span className="text-center text-sm leading-snug text-zinc-600 font-[family-name:var(--font-perpetua)] dark:text-zinc-400">
+                          {r.note}
+                        </span>
+                      )}
                     </button>
                   </li>
                 );
