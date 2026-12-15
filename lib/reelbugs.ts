@@ -108,7 +108,6 @@ const REELBUG_DATA: Reelbug[] = [
     note: "",
     areas: [
       Area.BoneBottom,
-      Area.Wormways,
       Area.Abyss,
       Area.FarFields,
       Area.Marrow,
