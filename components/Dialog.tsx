@@ -91,3 +91,8 @@ export default function Dialog({
     </div>
   );
 }
+
+/** The centered row of buttons (e.g. Cancel / Confirm) at the bottom of a dialog. */
+export function DialogActions({ children }: { children: ReactNode }) {
+  return <div className="mt-6 flex justify-center gap-6">{children}</div>;
+}

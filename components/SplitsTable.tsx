@@ -7,6 +7,7 @@ import type { Timespan } from "@/lib/timespan";
 import { TS_ZERO, formatTsDisplay, tsAdd } from "@/lib/timespan";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import Button from "@/components/Button";
+import { INPUT_BASE } from "@/components/inputStyles";
 import MessageBox from "@/components/MessageBox";
 import Panel, {
   NESTED_PANEL_COLOR,
@@ -28,10 +29,6 @@ function parseGameTime(input: string): Timespan | null {
   const fracPart = match[4] ? `.${match[4]}` : "";
   return `${hStr}:${mStr}:${sStr}${fracPart}`;
 }
-
-const INPUT_BASE =
-  "w-full bg-transparent outline-none border border-zinc-700/50 rounded px-1 -mx-1 " +
-  "hover:border-zinc-500 hover:bg-zinc-800/50 focus:border-zinc-400 focus:bg-zinc-800 transition-colors cursor-text";
 
 const GRID = "grid grid-cols-[2rem_1fr_1fr_6rem_6rem_2rem] gap-x-3 px-2";
 

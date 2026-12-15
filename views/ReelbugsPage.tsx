@@ -1,48 +1,34 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import Button from "@/components/Button";
-import Dialog from "@/components/Dialog";
+import Dialog, { DialogActions } from "@/components/Dialog";
 import Panel from "@/components/Panel";
+import ReelbugCustomizeDialog from "@/components/ReelbugCustomizeDialog";
 import SiteHeader from "@/components/SiteHeader";
-import { AREAS, LURE_IMAGES, REELBUGS, type Area } from "@/lib/reelbugs";
+import { createLocalStore, useLocalStore } from "@/lib/localStore";
+import {
+  isEnabled,
+  noteFor,
+  parsePrefs,
+  prefsStore,
+} from "@/lib/reelbugPrefs";
+import {
+  AREAS,
+  LURE_IMAGES,
+  REELBUGS,
+  REELBUGS_BY_ID,
+  type Area,
+} from "@/lib/reelbugs";
 
-const STORAGE_KEY = "hksplitanalyzer:reelbugs:v1";
+// --- caught reelbugs (localStorage) ----------------------------------------
 
-// --- localStorage-backed store -------------------------------------------
-// useSyncExternalStore keeps server and first client render in agreement
-// (server snapshot is null) and also picks up changes made in other tabs.
-
-const listeners = new Set<() => void>();
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === STORAGE_KEY) listener();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
-function getSnapshot() {
-  return localStorage.getItem(STORAGE_KEY);
-}
-
-function getServerSnapshot() {
-  return null;
-}
+const caughtStore = createLocalStore("hksplitanalyzer:reelbugs:v1");
 
 function writeCaught(ids: Set<string>) {
-  if (ids.size === 0) localStorage.removeItem(STORAGE_KEY);
-  else localStorage.setItem(STORAGE_KEY, JSON.stringify([...ids]));
-  listeners.forEach((l) => l());
+  caughtStore.write(ids.size === 0 ? null : JSON.stringify([...ids]));
 }
-
-const VALID_IDS = new Set(REELBUGS.map((r) => r.id));
 
 function parseCaught(raw: string | null): Set<string> {
   if (!raw) return new Set();
@@ -52,7 +38,7 @@ function parseCaught(raw: string | null): Set<string> {
     // Ignore ids that no longer exist in the data file.
     return new Set(
       parsed.filter(
-        (id): id is string => typeof id === "string" && VALID_IDS.has(id),
+        (id): id is string => typeof id === "string" && REELBUGS_BY_ID.has(id),
       ),
     );
   } catch {
@@ -64,26 +50,44 @@ function parseCaught(raw: string | null): Set<string> {
 
 type AreaChoice = Area | "all";
 
-const AREA_CHOICES: readonly { value: AreaChoice; label: string }[] = [
-  { value: "all", label: "All Areas" },
-  ...AREAS.map((a) => ({ value: a, label: a })),
-];
-
 export default function ReelbugsPage() {
-  const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const caught = useMemo(() => parseCaught(raw), [raw]);
+  const caught = useLocalStore(caughtStore, parseCaught);
+  const prefs = useLocalStore(prefsStore, parsePrefs);
 
-  const [area, setArea] = useState<AreaChoice>("all");
+  const [chosenArea, setArea] = useState<AreaChoice>("all");
   const [confirmReset, setConfirmReset] = useState(false);
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+
+  // Disabled reelbugs are hidden and left out of every count. Their caught
+  // state is kept, so re-enabling one brings its progress back.
+  const enabled = useMemo(
+    () => REELBUGS.filter((r) => isEnabled(r, prefs)),
+    [prefs],
+  );
+
+  // Only areas with at least one enabled reelbug, in enum order.
+  const areaChoices = useMemo(() => {
+    const used = new Set(enabled.flatMap((r) => r.areas));
+    return [
+      { value: "all" as AreaChoice, label: "All Areas" },
+      ...AREAS.filter((a) => used.has(a)).map((a) => ({ value: a, label: a })),
+    ];
+  }, [enabled]);
+
+  // If the chosen area loses all its enabled reelbugs, show every area.
+  const area: AreaChoice = areaChoices.some((c) => c.value === chosenArea)
+    ? chosenArea
+    : "all";
 
   const inArea = useMemo(
     () =>
       area === "all"
-        ? REELBUGS
-        : REELBUGS.filter((r) => r.areas.includes(area)),
-    [area],
+        ? enabled
+        : enabled.filter((r) => r.areas.includes(area)),
+    [area, enabled],
   );
 
+  const caughtCount = enabled.filter((r) => caught.has(r.id)).length;
   const caughtInArea = inArea.filter((r) => caught.has(r.id)).length;
 
   const toggle = (id: string) => {
@@ -107,14 +111,14 @@ export default function ReelbugsPage() {
             className="flex flex-col items-center gap-3"
           >
             <p className="text-2xl text-black font-[family-name:var(--font-perpetua)] dark:text-zinc-50">
-              {caught.size} / {REELBUGS.length} caught
+              {caughtCount} / {enabled.length} caught
             </p>
             <div
               role="group"
               aria-label="Area"
               className="grid w-full max-w-3xl grid-cols-2 gap-x-2 gap-y-1 sm:grid-cols-3"
             >
-              {AREA_CHOICES.map(({ value, label }) => (
+              {areaChoices.map(({ value, label }) => (
                 <Button
                   key={value}
                   size="xs"
@@ -127,31 +131,38 @@ export default function ReelbugsPage() {
                 </Button>
               ))}
             </div>
-            {area !== "all" && (
-              <p className="text-zinc-500 font-[family-name:var(--font-perpetua)] text-lg dark:text-zinc-400">
-                {caughtInArea} / {inArea.length} caught in {area}
-              </p>
-            )}
-            <Button
-              size="sm"
-              onClick={() => setConfirmReset(true)}
-              disabled={caught.size === 0}
-            >
-              Reset
-            </Button>
+            {/* Always shown (even for All Areas) so the panel keeps its height
+                when switching filters. */}
+            <p className="text-zinc-500 font-[family-name:var(--font-perpetua)] text-lg dark:text-zinc-400">
+              {caughtInArea} / {inArea.length} caught in{" "}
+              {area === "all" ? "All Areas" : area}
+            </p>
+            <div className="flex flex-wrap justify-center gap-6">
+              <Button size="sm" onClick={() => setCustomizeOpen(true)}>
+                Customize
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => setConfirmReset(true)}
+                disabled={caughtCount === 0}
+              >
+                Reset
+              </Button>
+            </div>
           </Panel>
 
           <Panel>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-3">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] auto-rows-[14rem] gap-3">
               {inArea.map((r) => {
                 const isCaught = caught.has(r.id);
+                const note = noteFor(r, prefs);
                 return (
                   <li key={r.id}>
                     <button
                       type="button"
                       aria-pressed={isCaught}
                       onClick={() => toggle(r.id)}
-                      className={`relative flex h-full w-full select-none flex-col items-center gap-2 rounded-xl border-2 p-3 transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
+                      className={`relative flex h-full w-full select-none flex-col overflow-hidden items-center gap-2 rounded-xl border-2 p-3 transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
                         isCaught
                           ? "border-amber-400 bg-amber-400/10 shadow-[0_0_10px_rgba(251,191,36,0.6)]"
                           : "border-black/10 bg-white hover:border-black/30 dark:border-white/10 dark:bg-white/5 dark:hover:border-white/30"
@@ -172,16 +183,29 @@ export default function ReelbugsPage() {
                         width={96}
                         height={96}
                         draggable={false}
-                        className="pointer-events-none h-24 w-24 object-contain"
+                        className="pointer-events-none h-24 w-24 shrink-0 object-contain"
                       />
-                      <span className="text-center text-lg leading-tight text-black font-[family-name:var(--font-perpetua)] dark:text-zinc-50">
+                      <span className="line-clamp-2 text-center text-lg leading-tight text-black font-[family-name:var(--font-perpetua)] dark:text-zinc-50">
                         {r.name}
                       </span>
+                      {note && (
+                        <span
+                          title={note}
+                          className="line-clamp-3 text-center text-sm leading-snug text-zinc-600 font-[family-name:var(--font-perpetua)] dark:text-zinc-400"
+                        >
+                          {note}
+                        </span>
+                      )}
                     </button>
                   </li>
                 );
               })}
             </ul>
+            {inArea.length === 0 && (
+              <p className="py-6 text-center text-lg text-zinc-500 font-[family-name:var(--font-perpetua)] dark:text-zinc-400">
+                Every reelbug is disabled. Use Customize to enable some.
+              </p>
+            )}
           </Panel>
         </div>
       </main>
@@ -195,10 +219,11 @@ export default function ReelbugsPage() {
       >
         <p className="text-center text-base">
           This will un-check{" "}
-          {caught.size === 1 ? "the 1 reelbug" : `all ${caught.size} reelbugs`}{" "}
-          you have marked as caught. This cannot be undone.
+          {caughtCount === 1 ? "the 1 reelbug" : `all ${caughtCount} reelbugs`}{" "}
+          you have marked as caught. Disabled reelbugs keep their progress.
+          This cannot be undone.
         </p>
-        <div className="mt-6 flex justify-center gap-6">
+        <DialogActions>
           <Button
             size="sm"
             variant="secondary"
@@ -209,14 +234,23 @@ export default function ReelbugsPage() {
           <Button
             size="sm"
             onClick={() => {
-              writeCaught(new Set());
+              // Only enabled reelbugs are reset; disabled ones keep progress.
+              writeCaught(
+                new Set([...caught].filter((id) => prefs.disabled.has(id))),
+              );
               setConfirmReset(false);
             }}
           >
             Reset
           </Button>
-        </div>
+        </DialogActions>
       </Dialog>
+
+      <ReelbugCustomizeDialog
+        open={customizeOpen}
+        onClose={() => setCustomizeOpen(false)}
+        prefs={prefs}
+      />
     </div>
   );
 }
