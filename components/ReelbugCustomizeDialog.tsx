@@ -122,10 +122,10 @@ function CustomizeForm({
         ))}
       </ul>
       <DialogActions>
-        <Button size="sm" variant="secondary" onClick={onDone}>
+        <Button size="md" variant="secondary" onClick={onDone}>
           Cancel
         </Button>
-        <Button size="sm" onClick={save}>
+        <Button size="md" variant="success" active onClick={save}>
           Save
         </Button>
       </DialogActions>
