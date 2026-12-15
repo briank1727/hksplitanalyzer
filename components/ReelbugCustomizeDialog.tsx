@@ -5,6 +5,7 @@ import Image from "next/image";
 import Button from "@/components/Button";
 import Dialog, { DialogActions } from "@/components/Dialog";
 import { INPUT_BASE } from "@/components/inputStyles";
+import OptionSelect, { TOGGLE_OPTIONS } from "@/components/OptionSelect";
 import {
   NOTE_MAX_LENGTH,
   noteFor,
@@ -20,7 +21,8 @@ type ReelbugCustomizeDialogProps = {
 };
 
 /**
- * Lets the player change any reelbug's note. Edits are a draft until Save;
+ * Lets the player change any reelbug's note and switch reelbugs on or off
+ * (disabled ones are hidden from the tracker). Edits are a draft until Save;
  * Cancel or closing the dialog throws them away.
  */
 export default function ReelbugCustomizeDialog({
@@ -48,24 +50,56 @@ function CustomizeForm({
     () => new Map(REELBUGS.map((r) => [r.id, noteFor(r, prefs)])),
   );
 
+  const [disabled, setDisabled] = useState<ReadonlySet<string>>(
+    () => new Set(prefs.disabled),
+  );
+
   const setNote = (id: string, note: string) =>
     setNotes((prev) => new Map(prev).set(id, note.slice(0, NOTE_MAX_LENGTH)));
 
+  const setEnabled = (id: string, enabled: boolean) =>
+    setDisabled((prev) => {
+      const next = new Set(prev);
+      if (enabled) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
   const save = () => {
     // writePrefs drops notes that match their default.
-    writePrefs({ ...prefs, notes });
+    writePrefs({ notes, disabled });
     onDone();
   };
 
   return (
     <>
+      <div className="mb-3 flex justify-center gap-6">
+        <Button
+          size="xs"
+          variant="secondary"
+          onClick={() => setDisabled(new Set())}
+          disabled={disabled.size === 0}
+        >
+          Enable all
+        </Button>
+        <Button
+          size="xs"
+          variant="secondary"
+          onClick={() => setDisabled(new Set(REELBUGS.map((r) => r.id)))}
+          disabled={disabled.size === REELBUGS.length}
+        >
+          Disable all
+        </Button>
+      </div>
       <ul className="-mr-2 max-h-[60vh] space-y-3 overflow-y-auto pr-2">
         {REELBUGS.map((r) => (
-          <NoteRow
+          <ReelbugRow
             key={r.id}
             reelbug={r}
             note={notes.get(r.id) ?? r.note}
-            onChange={(note) => setNote(r.id, note)}
+            enabled={!disabled.has(r.id)}
+            onNoteChange={(note) => setNote(r.id, note)}
+            onEnabledChange={(enabled) => setEnabled(r.id, enabled)}
           />
         ))}
       </ul>
@@ -81,17 +115,23 @@ function CustomizeForm({
   );
 }
 
-function NoteRow({
+function ReelbugRow({
   reelbug,
   note,
-  onChange,
+  enabled,
+  onNoteChange,
+  onEnabledChange,
 }: {
   reelbug: Reelbug;
   note: string;
-  onChange: (note: string) => void;
+  enabled: boolean;
+  onNoteChange: (note: string) => void;
+  onEnabledChange: (enabled: boolean) => void;
 }) {
   const fieldId = `reelbug-note-${reelbug.id}`;
   const isDefault = note === reelbug.note;
+  // Disabled reelbugs are faded, but their note can still be edited.
+  const fade = enabled ? "" : "opacity-40";
 
   return (
     <li className="flex items-start gap-3 border-b border-white/5 pb-3 last:border-b-0">
@@ -101,25 +141,34 @@ function NoteRow({
         width={40}
         height={40}
         draggable={false}
-        className="h-10 w-10 shrink-0 object-contain"
+        className={`h-10 w-10 shrink-0 object-contain transition-opacity ${fade}`}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-2">
           <label
             htmlFor={fieldId}
-            className="text-base text-zinc-50 font-[family-name:var(--font-perpetua)]"
+            className={`text-base text-zinc-50 font-[family-name:var(--font-perpetua)] transition-opacity ${fade}`}
           >
             {reelbug.name}
           </label>
-          {!isDefault && (
-            <Button
-              size="xs"
-              variant="secondary"
-              onClick={() => onChange(reelbug.note)}
-            >
-              Default
-            </Button>
-          )}
+          <div className="flex items-center gap-2">
+            {!isDefault && (
+              <Button
+                size="xs"
+                variant="secondary"
+                onClick={() => onNoteChange(reelbug.note)}
+              >
+                Default
+              </Button>
+            )}
+            <OptionSelect
+              label={reelbug.name}
+              options={TOGGLE_OPTIONS}
+              value={enabled ? "enabled" : "disabled"}
+              onChange={(v) => onEnabledChange(v === "enabled")}
+              className="text-sm"
+            />
+          </div>
         </div>
         <textarea
           id={fieldId}
@@ -127,7 +176,7 @@ function NoteRow({
           value={note}
           maxLength={NOTE_MAX_LENGTH}
           placeholder="No note"
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => onNoteChange(e.target.value)}
           className={`${INPUT_BASE} resize-none py-1 text-zinc-200 placeholder:text-zinc-600`}
         />
         <span

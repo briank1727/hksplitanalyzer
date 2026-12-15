@@ -8,7 +8,12 @@ import Panel from "@/components/Panel";
 import ReelbugCustomizeDialog from "@/components/ReelbugCustomizeDialog";
 import SiteHeader from "@/components/SiteHeader";
 import { createLocalStore, useLocalStore } from "@/lib/localStore";
-import { noteFor, parsePrefs, prefsStore } from "@/lib/reelbugPrefs";
+import {
+  isEnabled,
+  noteFor,
+  parsePrefs,
+  prefsStore,
+} from "@/lib/reelbugPrefs";
 import {
   AREAS,
   LURE_IMAGES,
@@ -58,14 +63,22 @@ export default function ReelbugsPage() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
 
+  // Disabled reelbugs are hidden and left out of every count. Their caught
+  // state is kept, so re-enabling one brings its progress back.
+  const enabled = useMemo(
+    () => REELBUGS.filter((r) => isEnabled(r, prefs)),
+    [prefs],
+  );
+
   const inArea = useMemo(
     () =>
       area === "all"
-        ? REELBUGS
-        : REELBUGS.filter((r) => r.areas.includes(area)),
-    [area],
+        ? enabled
+        : enabled.filter((r) => r.areas.includes(area)),
+    [area, enabled],
   );
 
+  const caughtCount = enabled.filter((r) => caught.has(r.id)).length;
   const caughtInArea = inArea.filter((r) => caught.has(r.id)).length;
 
   const toggle = (id: string) => {
@@ -89,7 +102,7 @@ export default function ReelbugsPage() {
             className="flex flex-col items-center gap-3"
           >
             <p className="text-2xl text-black font-[family-name:var(--font-perpetua)] dark:text-zinc-50">
-              {caught.size} / {REELBUGS.length} caught
+              {caughtCount} / {enabled.length} caught
             </p>
             <div
               role="group"
@@ -121,7 +134,7 @@ export default function ReelbugsPage() {
               <Button
                 size="sm"
                 onClick={() => setConfirmReset(true)}
-                disabled={caught.size === 0}
+                disabled={caughtCount === 0}
               >
                 Reset
               </Button>
@@ -175,6 +188,13 @@ export default function ReelbugsPage() {
                 );
               })}
             </ul>
+            {inArea.length === 0 && (
+              <p className="py-6 text-center text-lg text-zinc-500 font-[family-name:var(--font-perpetua)] dark:text-zinc-400">
+                {area === "all"
+                  ? "Every reelbug is disabled. Use Customize to enable some."
+                  : `No enabled reelbugs in ${area}.`}
+              </p>
+            )}
           </Panel>
         </div>
       </main>
@@ -188,8 +208,9 @@ export default function ReelbugsPage() {
       >
         <p className="text-center text-base">
           This will un-check{" "}
-          {caught.size === 1 ? "the 1 reelbug" : `all ${caught.size} reelbugs`}{" "}
-          you have marked as caught. This cannot be undone.
+          {caughtCount === 1 ? "the 1 reelbug" : `all ${caughtCount} reelbugs`}{" "}
+          you have marked as caught. Disabled reelbugs keep their progress.
+          This cannot be undone.
         </p>
         <DialogActions>
           <Button
@@ -202,7 +223,10 @@ export default function ReelbugsPage() {
           <Button
             size="sm"
             onClick={() => {
-              writeCaught(new Set());
+              // Only enabled reelbugs are reset; disabled ones keep progress.
+              writeCaught(
+                new Set([...caught].filter((id) => prefs.disabled.has(id))),
+              );
               setConfirmReset(false);
             }}
           >
