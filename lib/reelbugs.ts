@@ -79,13 +79,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Borne",
     image: "Borne.png",
     lure: Lure.Lava,
-    areas: [
-      Area.Abyss,
-      Area.BoneBottom,
-      Area.DeepDocks,
-      Area.FarFields,
-      Area.WeavenestAtla,
-    ],
+    areas: [Area.Abyss, Area.BoneBottom, Area.DeepDocks, Area.FarFields],
   },
   {
     id: "chask",
@@ -95,7 +89,6 @@ const REELBUG_DATA: Reelbug[] = [
     areas: [
       Area.BoneBottom,
       Area.Wormways,
-      Area.WeavenestAtla,
       Area.Abyss,
       Area.FarFields,
       Area.Marrow,
@@ -110,7 +103,6 @@ const REELBUG_DATA: Reelbug[] = [
     areas: [
       Area.BoneBottom,
       Area.Wormways,
-      Area.WeavenestAtla,
       Area.Abyss,
       Area.FarFields,
       Area.Marrow,
@@ -176,13 +168,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Gem Chuttle",
     image: "Gem_Chuttle.png",
     lure: Lure.Lava,
-    areas: [
-      Area.WeavenestAtla,
-      Area.Abyss,
-      Area.FarFields,
-      Area.Marrow,
-      Area.DeepDocks,
-    ],
+    areas: [Area.Abyss, Area.FarFields, Area.Marrow, Area.DeepDocks],
   },
   {
     id: "gildspindle",
@@ -245,7 +231,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Lavaslig",
     image: "Lavaslig.png",
     lure: Lure.Lava,
-    areas: [Area.Abyss, Area.DeepDocks, Area.FarFields, Area.WeavenestAtla],
+    areas: [Area.Abyss, Area.DeepDocks, Area.FarFields],
   },
   {
     id: "lydra",
@@ -266,13 +252,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Marrowmunda",
     image: "Marrowmunda.png",
     lure: Lure.Lava,
-    areas: [
-      Area.Marrow,
-      Area.Abyss,
-      Area.FarFields,
-      Area.DeepDocks,
-      Area.WeavenestAtla,
-    ],
+    areas: [Area.Marrow, Area.Abyss, Area.FarFields, Area.DeepDocks],
   },
   {
     id: "mneminite",
@@ -489,7 +469,7 @@ const REELBUG_DATA: Reelbug[] = [
     name: "Skurklin",
     image: "Skurklin.png",
     lure: Lure.Lava,
-    areas: [Area.Abyss, Area.FarFields, Area.DeepDocks, Area.WeavenestAtla],
+    areas: [Area.Abyss, Area.FarFields, Area.DeepDocks],
   },
   {
     id: "slig",
