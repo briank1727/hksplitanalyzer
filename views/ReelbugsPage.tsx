@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import Button from "@/components/Button";
 import Dialog from "@/components/Dialog";
 import Panel from "@/components/Panel";
-import { AREAS, REELBUGS, type Area } from "@/lib/reelbugs";
+import { AREAS, LURE_IMAGES, REELBUGS, type Area } from "@/lib/reelbugs";
 
 const STORAGE_KEY = "hksplitanalyzer:reelbugs:v1";
 
@@ -158,12 +158,21 @@ export default function ReelbugsPage() {
                       type="button"
                       aria-pressed={isCaught}
                       onClick={() => toggle(r.id)}
-                      className={`flex h-full w-full select-none flex-col items-center gap-2 rounded-xl border-2 p-3 transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
+                      className={`relative flex h-full w-full select-none flex-col items-center gap-2 rounded-xl border-2 p-3 transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
                         isCaught
                           ? "border-amber-400 bg-amber-400/10 shadow-[0_0_10px_rgba(251,191,36,0.6)]"
                           : "border-black/10 bg-white hover:border-black/30 dark:border-white/10 dark:bg-white/5 dark:hover:border-white/30"
                       }`}
                     >
+                      <Image
+                        src={`/lures/${LURE_IMAGES[r.lure]}`}
+                        alt={r.lure}
+                        title={r.lure}
+                        width={24}
+                        height={24}
+                        draggable={false}
+                        className="pointer-events-none absolute right-2 top-2 h-6 w-6 object-contain"
+                      />
                       <Image
                         src={`/reelbugs/${r.image}`}
                         alt={r.name}
