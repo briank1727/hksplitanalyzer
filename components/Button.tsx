@@ -7,6 +7,9 @@ type Size = "xs" | "sm" | "md" | "lg";
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant;
   size?: Size;
+  // Marks the button as the selected one in a group: its fleurs stay visible
+  // (dim until hovered), like the active tab in Tabs.
+  active?: boolean;
 };
 
 // Buttons have no background: the label always glows (in its own colour, dark mode
@@ -43,6 +46,7 @@ const embellishmentSize: Record<Size, number> = {
 export default function Button({
   variant = "primary",
   size = "md",
+  active = false,
   className = "",
   type = "button",
   children,
@@ -56,9 +60,9 @@ export default function Button({
       className={`group inline-flex items-center justify-center gap-2 rounded font-medium font-[family-name:var(--font-trajan)] transition-[color,background-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/40 dark:focus-visible:ring-white/40 ${DISABLED} ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
       {...props}
     >
-      <Fleur width={fleurWidth} side="left" />
+      <Fleur width={fleurWidth} side="left" active={active} />
       <span className={`translate-y-0.5 ${LABEL_GLOW}`}>{children}</span>
-      <Fleur width={fleurWidth} side="right" />
+      <Fleur width={fleurWidth} side="right" active={active} />
     </button>
   );
 }

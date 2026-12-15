@@ -5,11 +5,10 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Button from "@/components/Button";
 import Dialog from "@/components/Dialog";
+import Panel from "@/components/Panel";
 import { AREAS, REELBUGS, type Area } from "@/lib/reelbugs";
 
 const STORAGE_KEY = "hksplitanalyzer:reelbugs:v1";
-
-type CaughtFilter = "all" | "caught" | "uncaught";
 
 // --- localStorage-backed store -------------------------------------------
 // useSyncExternalStore keeps server and first client render in agreement
@@ -52,7 +51,9 @@ function parseCaught(raw: string | null): Set<string> {
     if (!Array.isArray(parsed)) return new Set();
     // Ignore ids that no longer exist in the data file.
     return new Set(
-      parsed.filter((id): id is string => typeof id === "string" && VALID_IDS.has(id)),
+      parsed.filter(
+        (id): id is string => typeof id === "string" && VALID_IDS.has(id),
+      ),
     );
   } catch {
     return new Set();
@@ -61,36 +62,27 @@ function parseCaught(raw: string | null): Set<string> {
 
 // --- page ------------------------------------------------------------------
 
-// Props for a filter Button: the selected one uses the "secondary" variant,
-// the rest are dimmed "primary" buttons.
-const filterProps = (active: boolean) =>
-  ({
-    size: "sm",
-    variant: active ? "secondary" : "primary",
-    "aria-pressed": active,
-    className: active ? "" : "opacity-60 hover:opacity-100",
-  }) as const;
+type AreaChoice = Area | "all";
+
+const AREA_CHOICES: readonly { value: AreaChoice; label: string }[] = [
+  { value: "all", label: "All Areas" },
+  ...AREAS.map((a) => ({ value: a, label: a })),
+];
 
 export default function ReelbugsPage() {
   const router = useRouter();
   const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const caught = useMemo(() => parseCaught(raw), [raw]);
 
-  const [area, setArea] = useState<Area | null>(null);
-  const [caughtFilter, setCaughtFilter] = useState<CaughtFilter>("all");
+  const [area, setArea] = useState<AreaChoice>("all");
   const [confirmReset, setConfirmReset] = useState(false);
 
   const inArea = useMemo(
-    () => (area ? REELBUGS.filter((r) => r.areas.includes(area)) : REELBUGS),
+    () =>
+      area === "all"
+        ? REELBUGS
+        : REELBUGS.filter((r) => r.areas.includes(area)),
     [area],
-  );
-
-  const visible = inArea.filter((r) =>
-    caughtFilter === "all"
-      ? true
-      : caughtFilter === "caught"
-        ? caught.has(r.id)
-        : !caught.has(r.id),
   );
 
   const caughtInArea = inArea.filter((r) => caught.has(r.id)).length;
@@ -103,36 +95,50 @@ export default function ReelbugsPage() {
   };
 
   return (
-    <div className="flex flex-col flex-1 bg-zinc-50 font-sans dark:bg-black">
-      <header className="relative flex items-center justify-center px-4 py-4 border-b border-black/10 dark:border-white/15">
-        <div className="absolute left-4">
+    <div className="flex flex-col flex-1 bg-zinc-50 font-sans dark:bg-transparent">
+      <header className="relative flex items-center justify-center px-4 pt-16 pb-2 sm:pt-6">
+        <div className="absolute left-4 top-4">
           <Button size="sm" onClick={() => router.push("/")}>
             Back
           </Button>
         </div>
-        <h1
-          className="text-3xl text-black dark:text-zinc-50"
-          style={{ fontFamily: "var(--font-trajan)" }}
-        >
+        <h1 className="text-4xl text-black font-[family-name:var(--font-trajan)] dark:text-zinc-50 dark:[text-shadow:0_0_8px_rgba(255,255,255,0.4)]">
           Reelbugs
         </h1>
       </header>
 
-      <main className="flex flex-col flex-1 min-h-0 overflow-y-auto">
-        <div className="flex flex-col gap-4 p-4 max-w-6xl w-full mx-auto">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <p
-              className="text-xl text-black dark:text-zinc-50"
-              style={{ fontFamily: "var(--font-perpetua)" }}
-            >
+      <main className="flex flex-col flex-1">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 pb-8">
+          <Panel
+            showEmbellishments
+            className="flex flex-col items-center gap-3"
+          >
+            <p className="text-2xl text-black font-[family-name:var(--font-perpetua)] dark:text-zinc-50">
               {caught.size} / {REELBUGS.length} caught
-              {area && (
-                <span className="text-zinc-500 dark:text-zinc-400">
-                  {" "}
-                  · {caughtInArea} / {inArea.length} in {area}
-                </span>
-              )}
             </p>
+            <div
+              role="group"
+              aria-label="Area"
+              className="grid w-full max-w-3xl grid-cols-2 gap-x-2 gap-y-1 sm:grid-cols-3"
+            >
+              {AREA_CHOICES.map(({ value, label }) => (
+                <Button
+                  key={value}
+                  size="xs"
+                  variant={area === value ? "primary" : "secondary"}
+                  active={area === value}
+                  aria-pressed={area === value}
+                  onClick={() => setArea(value)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+            {area !== "all" && (
+              <p className="text-zinc-500 font-[family-name:var(--font-perpetua)] text-lg dark:text-zinc-400">
+                {caughtInArea} / {inArea.length} caught in {area}
+              </p>
+            )}
             <Button
               size="sm"
               onClick={() => setConfirmReset(true)}
@@ -140,44 +146,11 @@ export default function ReelbugsPage() {
             >
               Reset
             </Button>
-          </div>
+          </Panel>
 
-          <div className="flex flex-wrap gap-2">
-            <Button {...filterProps(area === null)} onClick={() => setArea(null)}>
-              All areas
-            </Button>
-            {AREAS.map((a) => (
-              <Button key={a} {...filterProps(area === a)} onClick={() => setArea(a)}>
-                {a}
-              </Button>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                ["all", "All"],
-                ["caught", "Caught"],
-                ["uncaught", "Not caught"],
-              ] as const
-            ).map(([value, label]) => (
-              <Button
-                key={value}
-                {...filterProps(caughtFilter === value)}
-                onClick={() => setCaughtFilter(value)}
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
-
-          {visible.length === 0 ? (
-            <p className="py-8 text-center text-zinc-500 dark:text-zinc-400">
-              No reelbugs match this filter.
-            </p>
-          ) : (
+          <Panel>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-3">
-              {visible.map((r) => {
+              {inArea.map((r) => {
                 const isCaught = caught.has(r.id);
                 return (
                   <li key={r.id}>
@@ -185,10 +158,10 @@ export default function ReelbugsPage() {
                       type="button"
                       aria-pressed={isCaught}
                       onClick={() => toggle(r.id)}
-                      className={`flex h-full w-full select-none flex-col items-center gap-2 rounded-xl border-2 bg-white p-3 transition-colors dark:bg-zinc-900 ${
+                      className={`flex h-full w-full select-none flex-col items-center gap-2 rounded-xl border-2 p-3 transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
                         isCaught
-                          ? "border-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.6)]"
-                          : "border-black/10 hover:border-black/30 dark:border-white/10 dark:hover:border-white/30"
+                          ? "border-amber-400 bg-amber-400/10 shadow-[0_0_10px_rgba(251,191,36,0.6)]"
+                          : "border-black/10 bg-white hover:border-black/30 dark:border-white/10 dark:bg-white/5 dark:hover:border-white/30"
                       }`}
                     >
                       <Image
@@ -199,10 +172,7 @@ export default function ReelbugsPage() {
                         draggable={false}
                         className="pointer-events-none h-24 w-24 object-contain"
                       />
-                      <span
-                        className="text-center text-lg leading-tight text-black dark:text-zinc-50"
-                        style={{ fontFamily: "var(--font-perpetua)" }}
-                      >
+                      <span className="text-center text-lg leading-tight text-black font-[family-name:var(--font-perpetua)] dark:text-zinc-50">
                         {r.name}
                       </span>
                     </button>
@@ -210,7 +180,7 @@ export default function ReelbugsPage() {
                 );
               })}
             </ul>
-          )}
+          </Panel>
         </div>
       </main>
 
@@ -218,15 +188,24 @@ export default function ReelbugsPage() {
         open={confirmReset}
         onClose={() => setConfirmReset(false)}
         title="Reset all reelbugs?"
+        size="sm"
+        centerTitle
       >
-        <p>This will un-check every reelbug you have marked as caught. This cannot be undone.</p>
-        <div className="mt-6 flex justify-end gap-3">
-          <Button size="sm" onClick={() => setConfirmReset(false)}>
+        <p className="text-center text-base">
+          This will un-check{" "}
+          {caught.size === 1 ? "the 1 reelbug" : `all ${caught.size} reelbugs`}{" "}
+          you have marked as caught. This cannot be undone.
+        </p>
+        <div className="mt-6 flex justify-center gap-6">
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setConfirmReset(false)}
+          >
             Cancel
           </Button>
           <Button
             size="sm"
-            variant="secondary"
             onClick={() => {
               writeCaught(new Set());
               setConfirmReset(false);
