@@ -49,7 +49,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${trajanPro.variable} ${perpetua.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${trajanPro.variable} ${perpetua.variable} dark h-full antialiased`}
     >
       <body className="h-full flex flex-col">
         {children}
