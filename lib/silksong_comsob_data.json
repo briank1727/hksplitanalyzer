@@ -72,6 +72,15 @@
     "auto_split_names_idx": 1,
     "game_times_idx": 2
   },
+  "SeaOfSorrow": {
+    "name": "Sea of Sorrow",
+    "top_left_cell": "B4",
+    "bottom_right_cell": "D41",
+    "sheet_url": "https://docs.google.com/spreadsheets/d/1XC2lH7C2mPjjwL5Jo7zNhSwuFPRn-57qZDhb1mIvhHA/edit?gid=1001558080#gid=1001558080",
+    "split_names_idx": 0,
+    "auto_split_names_idx": 1,
+    "game_times_idx": 2
+  },
   "TrueEnding891N2Trobbio": {
     "name": "True Ending (N2 Trobbio)",
     "top_left_cell": "B5",
