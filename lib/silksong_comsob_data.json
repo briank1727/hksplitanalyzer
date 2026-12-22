@@ -11,7 +11,7 @@
   "AnyBellsRoute": {
     "name": "Any% Bells Route",
     "top_left_cell": "B4",
-    "bottom_right_cell": "D26",
+    "bottom_right_cell": "D28",
     "sheet_url": "https://docs.google.com/spreadsheets/d/1-Hy5k_h9dBUUPlwh_I14K-DEwGcNdVQ0utI-KX56d8c/edit?gid=7316953#gid=7316953",
     "split_names_idx": 0,
     "auto_split_names_idx": 1,
